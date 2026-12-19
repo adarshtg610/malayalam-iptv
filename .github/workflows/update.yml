@@ -1,0 +1,36 @@
+name: Update Malayalam IPTV Playlist
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # Runs daily at midnight UTC (5:30 AM IST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-playlist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run filter.py
+        run: python filter.py
+
+      - name: Commit and push updated playlist if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet mal_parents.m3u; then
+            git add mal_parents.m3u
+            git commit -m "chore: update mal_parents.m3u"
+            git push
+          else
+            echo "No changes to mal_parents.m3u."
+          fi
