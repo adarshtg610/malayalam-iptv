@@ -24,7 +24,6 @@ BLOCKLIST: List[Tuple[str, str]] = [
     ("CCV.in@SD", "CCV"),                                    # was #13
     ("CityChannelHD.in@SD", "City Channel HD"),              # was #14
     ("DarshanaTV.in@SD", "Darshana TV"),                     # was #16
-    ("DDMalayalam.in@SD", "DD Malayalam"),                   # was #17
     ("DrishyaTV.in@SD", "Drishya TV"),                       # was #18
     ("DrisyaTV.in@SD", "Drisya TV"),                         # was #19
     ("GarshomTV.uk@SD", "Garshom TV"),                       # was #21
@@ -35,26 +34,18 @@ BLOCKLIST: List[Tuple[str, str]] = [
     ("KappaTV.in@SD", "Kappa TV"),                           # was #33
     ("KasargodVision.in@SD", "Kasargod Vision"),             # was #34
     ("KCNKasargod.in@SD", "KCN Kasargod"),                   # was #35
-    ("KeralaTodayTV.in@SD", "Kerala Today TV"),              # was #36
     ("KiteVicters.in@SD", "Kite Victers"),                   # was #38
     ("MagnavisionTV.uk@SD", "Magnavision TV"),               # was #39
-    ("MalabarChannelLive.in@SD", "Malabar Channel Live"),    # was #40
     ("MazhavilManorama.in@SD", "Mazhavil Manorama"),         # was #45
     ("meWATCHLIVE1.sg@SD", "meWATCH LIVE 1"),                # was #49
     ("MTA7Asia.uk@SD", "MTA7 Asia"),                         # was #50
     ("NVision.in@SD", "N Vision"),                           # was #51
-    ("Nattuvartha.in@SD", "Nattuvartha"),                    # was #52
-    ("NewVisionHD.in@SD", "New Vision HD"),                  # was #53
-    ("NewsMalayalam24x7.in@SD", "News Malayalam 24x7"),      # was #55
-    ("NMMediaChannelHD.in@SD", "NM Media Channel HD"),       # was #56
     ("NTVUAEHD.ae@SD", "NTV UAE HD"),                        # was #57
     ("PeriyarVision.in@SD", "Periyar Vision"),               # was #58
     ("PottaDivineTVUSA.us@SD", "Potta-Divine TV USA"),       # was #59
     ("PowervisionTV.in@SD", "Powervision TV"),               # was #60
     ("PowranMedia.in@SD", "Powran Media"),                   # was #61
     ("PravasiChannel.in@SD", "Pravasi Channel"),             # was #62
-    ("RajMusixMalayalam.in@SD", "Raj Musix Malayalam"),      # was #64
-    ("RajNewsMalayalam.in@SD", "Raj News Malayalam"),        # was #65
     ("SafariTV.in@SD", "Safari TV"),                         # was #68
     ("Shalom.in@SD", "Shalom"),                              # was #69
     ("Shalom.in@Global", "Shalom Global"),                   # was #70
@@ -66,9 +57,6 @@ BLOCKLIST: List[Tuple[str, str]] = [
     ("VBCNews.in@SD", "VBC News"),                           # was #79
     ("VCV.in@SD", "VCV"),                                    # was #80
     ("Vision.in@SD", "Vision (India)"),                      # was #81
-    ("WayanadVision.in@SD", "Wayanad Vision"),               # was #82
-    ("WayanadVisionMovies.in@SD", "Wayanad Vision Movies"),  # was #83
-    ("WayanadVisionPlus.in@SD", "Wayanad Vision Plus"),      # was #84
 ]
 
 # Exact custom ordering for the top channels.
