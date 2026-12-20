@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "0 0 * * *" # Runs daily at midnight UTC (5:30 AM IST)
   workflow_dispatch:
+    inputs:
+      test_email:
+        description: "Send a test email to confirm MAIL_USERNAME/MAIL_PASSWORD secrets"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -24,13 +33,42 @@ jobs:
         run: python filter.py
 
       - name: Commit and push updated playlist if changed
+        id: check_diff
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet mal_parents.m3u; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo 'diff<<EOF'
+              git diff --unified=1 mal_parents.m3u | head -n 60
+              echo 'EOF'
+            } >> "$GITHUB_OUTPUT"
             git add mal_parents.m3u
             git commit -m "chore: update mal_parents.m3u"
             git push
           else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No changes to mal_parents.m3u."
           fi
+
+      - name: Send email notification
+        if: steps.check_diff.outputs.changed == 'true' || github.event.inputs.test_email == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: ${{ github.event.inputs.test_email == 'true' && 'Test: Malayalam IPTV Mail Alerts Working!' || 'Yeah boi! Update in your Malayalam IPTV playlist' }}
+          to: spidyminion@gmail.com
+          from: Malayalam IPTV Bot <${{ secrets.MAIL_USERNAME }}>
+          body: |
+            ${{ github.event.inputs.test_email == 'true' && 'Hey bro! This is a test email from GitHub Actions confirming your Gmail secrets are working. From now on you will ONLY get an email when mal_parents.m3u actually changes.' || 'Yeah boi! Some update happened in your Malayalam IPTV playlist (mal_parents.m3u). A new channel was added or a stream link changed.' }}
+
+            Playlist link: https://raw.githubusercontent.com/adarshtg610/malayalam-iptv/main/mal_parents.m3u
+            Repo: https://github.com/adarshtg610/malayalam-iptv
+
+            Changes preview:
+            ${{ steps.check_diff.outputs.diff || '(Test run - no playlist changes today)' }}
