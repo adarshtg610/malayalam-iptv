@@ -59,32 +59,57 @@ jobs:
           TEST_EMAIL: ${{ github.event.inputs.test_email }}
           DIFF_TEXT: ${{ steps.check_diff.outputs.diff }}
         run: |
-          if [ "$TEST_EMAIL" = "true" ]; then
-            echo "subject=Test - Malayalam IPTV Mail Alerts Working!" >> "$GITHUB_OUTPUT"
-            {
-              echo 'body<<EOF'
-              echo "Hey bro! This is a test email from GitHub Actions confirming your Gmail secrets are working."
-              echo "From now on you will ONLY get an email when mal_parents.m3u actually changes."
-              echo ""
-              echo "Playlist link: https://raw.githubusercontent.com/adarshtg610/malayalam-iptv/main/mal_parents.m3u"
-              echo "Repo: https://github.com/adarshtg610/malayalam-iptv"
-              echo 'EOF'
-            } >> "$GITHUB_OUTPUT"
-          else
-            echo "subject=Yeah boi! Update in your Malayalam IPTV playlist" >> "$GITHUB_OUTPUT"
-            {
-              echo 'body<<EOF'
-              echo "Yeah boi! Some update happened in your Malayalam IPTV playlist (mal_parents.m3u)."
-              echo "A new channel was added or a stream link changed."
-              echo ""
-              echo "Playlist link: https://raw.githubusercontent.com/adarshtg610/malayalam-iptv/main/mal_parents.m3u"
-              echo "Repo: https://github.com/adarshtg610/malayalam-iptv"
-              echo ""
-              echo "Changes preview:"
-              echo "$DIFF_TEXT"
-              echo 'EOF'
-            } >> "$GITHUB_OUTPUT"
-          fi
+          python3 - <<'PY'
+          import html, os
+
+          is_test = os.environ.get("TEST_EMAIL") == "true"
+          diff_text = os.environ.get("DIFF_TEXT", "").strip()
+          escaped_diff = html.escape(diff_text) if diff_text else "Test run — no playlist changes today."
+
+          if is_test:
+              subject = "Test - Malayalam IPTV Mail Alerts Working!"
+              badge = "TEST ALERT"
+              badge_bg = "#2563eb"
+              title = "Your mail alerts are live!"
+              message = "Hey bro! Your Gmail secrets are working perfectly. From now on, you'll only get an email when <b>mal_parents.m3u</b> actually changes."
+          else:
+              subject = "Yeah boi! Update in your Malayalam IPTV playlist"
+              badge = "PLAYLIST UPDATED"
+              badge_bg = "#16a34a"
+              title = "Yeah boi! New update detected"
+              message = "Something changed in your <b>Malayalam IPTV</b> playlist — a new channel was added or a stream link was updated."
+
+          html_body = f"""\
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background:#0f172a; padding:24px; color:#e2e8f0;">
+            <div style="max-width:600px; margin:0 auto; background:#1e293b; border-radius:12px; overflow:hidden; border:1px solid #334155;">
+              <div style="padding:20px 24px; background:linear-gradient(135deg,#0f172a,#1e293b); border-bottom:1px solid #334155;">
+                <span style="display:inline-block; background:{badge_bg}; color:#ffffff; font-size:11px; font-weight:700; letter-spacing:0.08em; padding:4px 10px; border-radius:999px;">{badge}</span>
+                <h2 style="margin:12px 0 0; color:#f8fafc; font-size:20px;">{title}</h2>
+              </div>
+              <div style="padding:20px 24px;">
+                <p style="margin:0 0 16px; line-height:1.6; color:#cbd5e1; font-size:14px;">{message}</p>
+                <div style="margin:16px 0;">
+                  <a href="https://raw.githubusercontent.com/adarshtg610/malayalam-iptv/main/mal_parents.m3u" style="display:inline-block; background:#3b82f6; color:#ffffff; text-decoration:none; padding:10px 16px; border-radius:8px; font-size:13px; font-weight:600; margin-right:8px;">Open Playlist URL</a>
+                  <a href="https://github.com/adarshtg610/malayalam-iptv" style="display:inline-block; background:#334155; color:#f8fafc; text-decoration:none; padding:10px 16px; border-radius:8px; font-size:13px; font-weight:600;">View Repo</a>
+                </div>
+                <div style="margin-top:20px;">
+                  <div style="font-size:12px; font-weight:600; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em;">Changes Preview</div>
+                  <pre style="margin:0; background:#0f172a; color:#a5f3fc; padding:12px; border-radius:8px; border:1px solid #334155; font-size:12px; overflow-x:auto; white-space:pre-wrap; word-break:break-word;">{escaped_diff}</pre>
+                </div>
+              </div>
+              <div style="padding:14px 24px; background:#0f172a; border-top:1px solid #334155; font-size:11px; color:#64748b;">
+                Sent automatically by GitHub Actions · malayalam-iptv
+              </div>
+            </div>
+          </div>
+          """
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"subject={subject}\n")
+              f.write("html_body<<EOF_HTML\n")
+              f.write(html_body + "\n")
+              f.write("EOF_HTML\n")
+          PY
 
       - name: Send email notification
         if: steps.check_diff.outputs.changed == 'true' || github.event.inputs.test_email == 'true'
@@ -98,4 +123,4 @@ jobs:
           subject: ${{ steps.mail_content.outputs.subject }}
           to: spidyminion@gmail.com
           from: Malayalam IPTV Bot <${{ secrets.MAIL_USERNAME }}>
-          body: ${{ steps.mail_content.outputs.body }}
+          html_body: ${{ steps.mail_content.outputs.html_body }}
