@@ -4,6 +4,8 @@
 
 **An automated, daily-updating Malayalam M3U playlist built for Sparkle TV & Android TV.**
 
+*Curated list done by Adarsh.*
+
 ![Auto Update](https://github.com/adarshtg610/malayalam-iptv/actions/workflows/update.yml/badge.svg)
 ![License](https://img.shields.io/badge/source-iptv--org-blue)
 ![Schedule](https://img.shields.io/badge/updates-daily%205%3A30%20AM%20IST-brightgreen)
