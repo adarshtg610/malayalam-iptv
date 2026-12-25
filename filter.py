@@ -57,6 +57,8 @@ BLOCKLIST: List[Tuple[str, str]] = [
     ("VBCNews.in@SD", "VBC News"),                           # was #79
     ("VCV.in@SD", "VCV"),                                    # was #80
     ("Vision.in@SD", "Vision (India)"),                      # was #81
+    ("DiscoveryChannel.in@SD", "Discovery Channel (India)"),
+    ("DiscoveryChannel.in@HD", "Discovery Channel (India) HD"),
 ]
 
 # Exact custom ordering for the top channels.
