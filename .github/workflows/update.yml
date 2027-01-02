@@ -39,11 +39,81 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet mal_parents.m3u; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            python3 - <<'PY' > summary.txt
+          import re, subprocess
+
+          def parse_entries(text):
+              lines = [l.rstrip("\r\n") for l in text.splitlines()]
+              entries = []
+              i = 0
+              while i < len(lines):
+                  if lines[i].startswith("#EXTINF"):
+                      extinf = lines[i]
+                      block = [extinf]
+                      i += 1
+                      while i < len(lines) and not lines[i].startswith("#EXTINF"):
+                          if lines[i].strip():
+                              block.append(lines[i])
+                              if not lines[i].strip().startswith("#"):
+                                  i += 1
+                                  break
+                          i += 1
+                      m_id = re.search(r'tvg-id="([^"]*)"', extinf)
+                      tvg_id = m_id.group(1).strip() if m_id else ""
+                      m_logo = re.search(r'tvg-logo="([^"]*)"', extinf)
+                      logo = m_logo.group(1).strip() if m_logo else ""
+                      in_q = False
+                      last_c = -1
+                      for idx, ch in enumerate(extinf):
+                          if ch == '"':
+                              in_q = not in_q
+                          elif ch == "," and not in_q:
+                              last_c = idx
+                      name = extinf[last_c + 1:].strip() if last_c != -1 else tvg_id
+                      url = block[-1].strip() if len(block) > 1 else ""
+                      entries.append({"id": tvg_id or name, "name": name, "url": url, "logo": logo})
+                  else:
+                      i += 1
+              return entries
+
+          old_text = subprocess.check_output(["git", "show", "HEAD:mal_parents.m3u"]).decode("utf-8")
+          new_text = open("mal_parents.m3u", encoding="utf-8").read()
+          old_list = parse_entries(old_text)
+          new_list = parse_entries(new_text)
+          old_map = {e["id"]: e for e in old_list}
+          new_map = {e["id"]: (idx + 1, e) for idx, e in enumerate(new_list)}
+
+          added, removed, link_changed, logo_changed = [], [], [], []
+          for num, e in new_map.values():
+              if e["id"] not in old_map:
+                  added.append(f"  + #{num} {e['name']} (NEW channel)")
+              else:
+                  prev = old_map[e["id"]]
+                  if prev["url"] != e["url"]:
+                      link_changed.append(f"  ~ #{num} {e['name']} (stream link updated)")
+                  elif prev["logo"] != e["logo"] or prev["name"] != e["name"]:
+                      logo_changed.append(f"  i #{num} {e['name']} (logo/info updated)")
+          for e in old_list:
+              if e["id"] not in new_map:
+                  removed.append(f"  - {e['name']} (removed)")
+
+          sections = []
+          if added:
+              sections.append("NEW CHANNELS ADDED:\n" + "\n".join(added))
+          if link_changed:
+              sections.append("STREAM LINK UPDATED:\n" + "\n".join(link_changed))
+          if logo_changed:
+              sections.append("LOGO / INFO UPDATED:\n" + "\n".join(logo_changed))
+          if removed:
+              sections.append("REMOVED CHANNELS:\n" + "\n".join(removed))
+          print("\n\n".join(sections) if sections else "Minor formatting update.")
+          PY
             {
               echo 'diff<<EOF'
-              git diff --unified=1 mal_parents.m3u | head -n 60
+              cat summary.txt
               echo 'EOF'
             } >> "$GITHUB_OUTPUT"
+            rm -f summary.txt
             git add mal_parents.m3u
             git commit -m "chore: update mal_parents.m3u"
             git push
